@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PhishGuard — Settings</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0b0f;
+      --surface: #111217;
+      --surface2: #1a1c23;
+      --border: rgba(255,255,255,0.06);
+      --border2: rgba(255,255,255,0.12);
+      --text: #e8eaf0;
+      --muted: #7a7d8a;
+      --accent: #00e5a0;
+      --accent-dim: rgba(0,229,160,0.12);
+      --danger: #ff4f4f;
+      --mono: 'Space Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      padding: 40px 0;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-name {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus { border-color: rgba(0,229,160,0.4); }
+
+    .key-row {
+      display: flex;
+      gap: 8px;
+    }
+    .key-row input { flex: 1; }
+
+    .toggle-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+    .toggle-btn:hover { color: var(--text); }
+
+    .save-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #000;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .save-btn:hover { opacity: 0.85; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      text-align: center;
+      height: 20px;
+      transition: color 0.3s;
+    }
+    .status.ok { color: var(--accent); }
+    .status.err { color: var(--danger); }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hint a { color: var(--accent); text-decoration: none; }
+    .hint a:hover { text-decoration: underline; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+
+    .toggle-label { font-size: 13px; color: var(--text); }
+    .toggle-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .toggle {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: left 0.2s, background 0.2s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--accent-dim); border-color: rgba(0,229,160,0.4); }
+    .toggle input:checked + .toggle-slider::before { left: 19px; background: var(--accent); }
+
+    .danger-zone {
+      border-color: rgba(255,79,79,0.2);
+    }
+    .danger-zone .card-title { color: var(--danger); }
+
+    .clear-btn {
+      width: 100%;
+      padding: 10px;
+      background: rgba(255,79,79,0.08);
+      border: 1px solid rgba(255,79,79,0.25);
+      border-radius: 6px;
+      color: var(--danger);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .clear-btn:hover { background: rgba(255,79,79,0.15); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+        <path d="M8 1L2 4V9C2 12.3 4.7 15.4 8 16C11.3 15.4 14 12.3 14 9V4L8 1Z" fill="#000"/>
+        <path d="M5.5 8L7 9.5L10.5 6" stroke="#00e5a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">PhishGuard</div>
+      <div class="brand-sub">Settings</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Anthropic API Key</div>
+    <label>Your API key is stored locally and never sent anywhere except Anthropic.</label>
+    <div class="key-row">
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-..." />
+      <button class="toggle-btn" id="toggleKey">Show</button>
+    </div>
+    <div class="hint">
+      Get your API key from <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. This extension uses claude-sonnet-4 for analysis.
+    </div>
+    <button class="save-btn" id="saveBtn">SAVE API KEY</button>
+    <div class="status" id="saveStatus"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Detection Options</div>
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Auto-analyze on page load</div>
+        <div class="toggle-desc">Automatically scan every new tab you open</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="autoAnalyze" />
+        <div class="toggle-slider"></div>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Show badge on dangerous sites</div>
+        <div class="toggle-desc">Display a warning overlay on phishing pages</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="showBadge" checked />
+        <div class="toggle-slider"></div>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Right-click to scan links</div>
+        <div class="toggle-desc">Add "Check for phishing" to context menu</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="contextMenu" checked />
+        <div class="toggle-slider"></div>
+      </label>
+    </div>
+    <button class="save-btn" id="savePrefs">SAVE PREFERENCES</button>
+    <div class="status" id="prefsStatus"></div>
+  </div>
+
+  <div class="card danger-zone">
+    <div class="card-title">Danger Zone</div>
+    <button class="clear-btn" id="clearHistory">CLEAR SCAN HISTORY</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { apiKey, autoAnalyze, showBadge, contextMenu } = await chrome.storage.local.get([
+    "apiKey", "autoAnalyze", "showBadge", "contextMenu"
+  ]);
+
+  if (apiKey) document.getElementById("apiKeyInput").value = apiKey;
+  document.getElementById("autoAnalyze").checked = !!autoAnalyze;
+  document.getElementById("showBadge").checked = showBadge !== false;
+  document.getElementById("contextMenu").checked = contextMenu !== false;
+
+  let shown = false;
+  document.getElementById("toggleKey").addEventListener("click", () => {
+    shown = !shown;
+    document.getElementById("apiKeyInput").type = shown ? "text" : "password";
+    document.getElementById("toggleKey").textContent = shown ? "Hide" : "Show";
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    if (!key) {
+      showStatus("saveStatus", "Please enter an API key", "err");
+      return;
+    }
+    if (!key.startsWith("sk-ant-")) {
+      showStatus("saveStatus", "Key should start with sk-ant-", "err");
+      return;
+    }
+    chrome.storage.local.set({ apiKey: key }, () => {
+      showStatus("saveStatus", "API key saved successfully", "ok");
+    });
+  });
+
+  document.getElementById("savePrefs").addEventListener("click", () => {
+    const prefs = {
+      autoAnalyze: document.getElementById("autoAnalyze").checked,
+      showBadge: document.getElementById("showBadge").checked,
+      contextMenu: document.getElementById("contextMenu").checked
+    };
+    chrome.storage.local.set(prefs, () => {
+      showStatus("prefsStatus", "Preferences saved", "ok");
+    });
+  });
+
+  document.getElementById("clearHistory").addEventListener("click", () => {
+    chrome.storage.local.set({ history: [] }, () => {
+      document.getElementById("clearHistory").textContent = "HISTORY CLEARED";
+      setTimeout(() => {
+        document.getElementById("clearHistory").textContent = "CLEAR SCAN HISTORY";
+      }, 2000);
+    });
+  });
+});
+
+function showStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = `status ${type}`;
+  setTimeout(() => { el.textContent = ""; el.className = "status"; }, 3000);
+}
+</script>
+</body>
+</html>
