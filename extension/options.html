@@ -240,19 +240,7 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">Anthropic API Key</div>
-    <label>Your API key is stored locally and never sent anywhere except Anthropic.</label>
-    <div class="key-row">
-      <input type="password" id="apiKeyInput" placeholder="sk-ant-..." />
-      <button class="toggle-btn" id="toggleKey">Show</button>
-    </div>
-    <div class="hint">
-      Get your API key from <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. This extension uses claude-sonnet-4 for analysis.
-    </div>
-    <button class="save-btn" id="saveBtn">SAVE API KEY</button>
-    <div class="status" id="saveStatus"></div>
-  </div>
+
 
   <div class="card">
     <div class="card-title">Detection Options</div>
@@ -298,36 +286,13 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
-  const { apiKey, autoAnalyze, showBadge, contextMenu } = await chrome.storage.local.get([
-    "apiKey", "autoAnalyze", "showBadge", "contextMenu"
+  const { autoAnalyze, showBadge, contextMenu } = await chrome.storage.local.get([
+    "autoAnalyze", "showBadge", "contextMenu"
   ]);
 
-  if (apiKey) document.getElementById("apiKeyInput").value = apiKey;
   document.getElementById("autoAnalyze").checked = !!autoAnalyze;
   document.getElementById("showBadge").checked = showBadge !== false;
   document.getElementById("contextMenu").checked = contextMenu !== false;
-
-  let shown = false;
-  document.getElementById("toggleKey").addEventListener("click", () => {
-    shown = !shown;
-    document.getElementById("apiKeyInput").type = shown ? "text" : "password";
-    document.getElementById("toggleKey").textContent = shown ? "Hide" : "Show";
-  });
-
-  document.getElementById("saveBtn").addEventListener("click", () => {
-    const key = document.getElementById("apiKeyInput").value.trim();
-    if (!key) {
-      showStatus("saveStatus", "Please enter an API key", "err");
-      return;
-    }
-    if (!key.startsWith("sk-ant-")) {
-      showStatus("saveStatus", "Key should start with sk-ant-", "err");
-      return;
-    }
-    chrome.storage.local.set({ apiKey: key }, () => {
-      showStatus("saveStatus", "API key saved successfully", "ok");
-    });
-  });
 
   document.getElementById("savePrefs").addEventListener("click", () => {
     const prefs = {

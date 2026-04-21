@@ -15,40 +15,32 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   }
 });
 
+const BACKEND_URL = "https://YOUR_RENDER_URL.onrender.com/analyze"; // Replace this after deploying to Render!
+
 chrome.tabs.onActivated.addListener(async (activeInfo) => {
-  const { autoAnalyze, apiKey } = await chrome.storage.local.get(["autoAnalyze", "apiKey"]);
-  if (!autoAnalyze || !apiKey) return;
+  const { autoAnalyze } = await chrome.storage.local.get(["autoAnalyze"]);
+  if (!autoAnalyze) return;
 
   chrome.tabs.get(activeInfo.tabId, async (tab) => {
     const url = tab.url;
     if (!url || url.startsWith("chrome://") || url.startsWith("chrome-extension://")) return;
-    await analyzeAndBadge(url, activeInfo.tabId, apiKey);
+    await analyzeAndBadge(url, activeInfo.tabId);
   });
 });
 
-async function analyzeAndBadge(url, tabId, apiKey) {
+async function analyzeAndBadge(url, tabId) {
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch(BACKEND_URL, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01"
+        "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 100,
-        system: "Respond only with a JSON object: {\"verdict\": \"safe\"|\"warning\"|\"danger\"}. Analyze if the given URL is a phishing attempt.",
-        messages: [{ role: "user", content: `URL: ${url}` }]
-      })
+      body: JSON.stringify({ url })
     });
 
     if (!response.ok) return;
 
-    const data = await response.json();
-    const text = data.content?.[0]?.text || "{}";
-    const clean = text.replace(/```json|```/g, "").trim();
-    const result = JSON.parse(clean);
+    const result = await response.json();
 
     if (result.verdict === "danger") {
       chrome.action.setBadgeText({ text: "!", tabId });

@@ -1,60 +1,20 @@
-const SYSTEM_PROMPT = `You are a cybersecurity expert specializing in phishing detection. Analyze URLs for phishing indicators and respond ONLY with valid JSON (no markdown, no explanation outside JSON).
+5 const BACKEND_URL = "https://YOUR_RENDER_URL.onrender.com/analyze"; // Replace this after deploying to Render!
 
-Return this exact JSON structure:
-{
-  "verdict": "safe" | "danger" | "warning",
-  "risk_score": 0-100,
-  "summary": "One or two sentence summary of why this URL is or isn't suspicious.",
-  "signals": [
-    { "type": "red" | "green" | "amber", "text": "Signal description" }
-  ]
-}
-
-Analyze for:
-- Domain spoofing (paypa1.com, misspelled brands)
-- Suspicious TLDs combined with brand names
-- Excessive subdomains or hyphens
-- URL shorteners hiding destination
-- IP addresses in URL
-- Homograph attacks (using similar-looking characters)
-- Unusual port numbers
-- Suspicious paths (/login, /verify, /update-account, /confirm)
-- Mismatched SSL certificate indicators
-- Known phishing patterns
-
-verdict meanings:
-- "safe": Low risk, appears legitimate
-- "warning": Moderate risk, some suspicious elements
-- "danger": High risk, likely phishing
-
-Provide 3-5 signals. Be concise and specific.`;
-
-async function analyzeURL(url, apiKey) {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
+async function analyzeURL(url) {
+  const response = await fetch(BACKEND_URL, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
-      "anthropic-dangerous-direct-browser-access": "true"
+      "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 600,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: `Analyze this URL for phishing: ${url}` }]
-    })
+    body: JSON.stringify({ url })
   });
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.error?.message || `API error ${response.status}`);
+    throw new Error(err.error || `API error ${response.status}`);
   }
 
-  const data = await response.json();
-  const text = data.content?.[0]?.text || "";
-  const clean = text.replace(/```json|```/g, "").trim();
-  return JSON.parse(clean);
+  return await response.json();
 }
 
 function renderVerdict(result, card) {
@@ -115,8 +75,6 @@ function renderHistory(items) {
 }
 
 async function runAnalysis(url) {
-  const { apiKey } = await chrome.storage.local.get("apiKey");
-  if (!apiKey) return;
 
   const resultSection = document.getElementById("resultSection");
   const card = document.getElementById("verdictCard");
@@ -138,7 +96,7 @@ async function runAnalysis(url) {
   setTimeout(() => { loadingBarInner.style.width = "70%"; }, 400);
 
   try {
-    const result = await analyzeURL(url, apiKey);
+    const result = await analyzeURL(url);
     loadingBarInner.style.width = "100%";
     setTimeout(() => { loadingBar.style.display = "none"; }, 300);
     renderVerdict(result, card);
@@ -155,12 +113,7 @@ async function runAnalysis(url) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const { apiKey, history } = await chrome.storage.local.get(["apiKey", "history"]);
-
-  if (!apiKey) {
-    document.getElementById("noKeySection").classList.remove("hidden");
-    document.getElementById("mainContent").style.display = "none";
-  }
+  const { history } = await chrome.storage.local.get(["history"]);
 
   chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
     const url = tabs[0]?.url || "";
